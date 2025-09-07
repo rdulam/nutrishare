@@ -53,12 +53,15 @@ Diet Plan:
 {plan_text}
 
 For each recipe, provide:
-1. name: Clear, descriptive recipe name
+1. name: EXACT recipe name as it appears in the plan text - DO NOT shorten, abbreviate, or modify the title in any way. Use the complete verbatim title from the source text.
 2. ingredients: Detailed ingredient list with quantities
 3. instructions: Step-by-step cooking/preparation instructions  
 4. mealTime: One of: "Morning Cleanser", "Breakfast", "Morning Snack", "Lunch", "Evening Snack", "Dinner"
 
-Guidelines:
+CRITICAL GUIDELINES:
+- Recipe names MUST be exactly as written in the plan - preserve all words, phrases, and descriptors
+- Do NOT shorten names (e.g., keep "Grilled Chicken Salad with Mixed Greens" not just "Grilled Chicken Salad")
+- Do NOT remove qualifiers or descriptive words from recipe titles
 - Be comprehensive: extract ALL meals/recipes mentioned
 - Infer reasonable ingredients and instructions if not explicitly provided
 - Use proper meal time categories matching the iOS app

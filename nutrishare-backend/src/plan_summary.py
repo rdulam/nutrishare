@@ -68,7 +68,7 @@ def generate_summary(original_plan: str, daily_logs: List[Dict]) -> str:
     total_logged = len(daily_logs)
     unique_dates = len(set(log.get('date', '') for log in daily_logs))
     
-    prompt = f"""Generate a comprehensive weekly nutrition summary report based on the original diet plan and user's logged meals.
+    prompt = f"""Generate a concise summary comparing the original diet plan with logged meals. Focus ONLY on deviations and key indicators.
 
 Original Diet Plan:
 {original_plan}
@@ -80,19 +80,17 @@ Analytics:
 - Total logged meals: {total_logged}
 - Days tracked: {unique_dates}
 
-Please provide a detailed analysis including:
-1. Overall adherence assessment
-2. Meal timing consistency
-3. Pattern analysis (which meals are most/least followed)
-4. Nutritional variety and balance
-5. Specific achievements and positive highlights
-6. Areas for improvement with actionable recommendations
-7. Motivational closing remarks
+Provide exactly 3-4 bullet points covering ONLY:
+- Missed meals or recipes not used from the plan
+- Any customizations or substitutions made  
+- Key adherence patterns or deviations
+- Critical indicators worth noting
 
-Write in a supportive, encouraging tone. Focus on progress made and provide constructive guidance.
-The summary should be comprehensive but easy to read, formatted as plain text with clear sections.
+FORMAT: Use bullet points (•) and keep each point to one concise line.
+TONE: Factual and brief, no elaborate explanations.
+FOCUS: Only report deviations, gaps, and key metrics - ignore perfect adherence.
 
-Return only the summary text, no JSON or additional formatting."""
+Return only the bullet points, no headers or additional text."""
 
     request_body = {
         "anthropic_version": "bedrock-2023-05-31",
