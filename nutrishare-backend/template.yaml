@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: NutriShare Backend - Recipe and Diet Plan Analysis APIs
+
+Globals:
+  Function:
+    Timeout: 150
+    MemorySize: 1024
+    Runtime: python3.13
+    Environment:
+      Variables:
+        BEDROCK_MODEL_ID: us.anthropic.claude-sonnet-4-20250514-v1:0
+        AWS_REGION_NAME: !Ref AWS::Region
+
+Parameters:
+  Environment:
+    Type: String
+    Default: beta
+    AllowedValues:
+      - beta
+      - prod
+    Description: Environment name
+
+Resources:
+  # API Gateway
+  NutriShareApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub nutrishare-api-${Environment}
+      StageName: !Ref Environment
+      EndpointConfiguration:
+        Type: REGIONAL
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+        AllowOrigin: "'*'"
+      Auth:
+        ApiKeyRequired: false
+
+  # Recipe Analysis Function
+  AnalyzePlanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub nutrishare-analyze-plan-${Environment}
+      CodeUri: src/
+      Handler: analyze_plan.lambda_handler
+      Description: Analyzes recipe/diet plans and returns structured recipes matching iOS app
+      Events:
+        AnalyzePlan:
+          Type: Api
+          Properties:
+            RestApiId: !Ref NutriShareApi
+            Path: /analyze-plan
+            Method: POST
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: '*'
+
+  # Plan Summary Function
+  PlanSummaryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub nutrishare-plan-summary-${Environment}
+      CodeUri: src/
+      Handler: plan_summary.lambda_handler
+      Description: Generates plan completion summary based on logged meals matching iOS app
+      Events:
+        PlanSummary:
+          Type: Api
+          Properties:
+            RestApiId: !Ref NutriShareApi
+            Path: /plan-summary
+            Method: POST
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: '*'
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL for NutriShare backend
+    Value: !Sub https://${NutriShareApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}/
+    Export:
+      Name: !Sub nutrishare-api-url-${Environment}
+  
+  ApiId:
+    Description: API Gateway ID
+    Value: !Ref NutriShareApi
+    Export:
+      Name: !Sub nutrishare-api-id-${Environment}

@@ -1,0 +1,31 @@
+version = 0.1
+
+[beta]
+[beta.global.parameters]
+stack_name = "nutrishare-backend-beta"
+parameter_overrides = "Environment=\"beta\""
+
+[beta.build.parameters]
+cached = true
+parallel = true
+
+[beta.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+resolve_s3 = true
+region = "us-east-1"
+
+[prod]
+[prod.global.parameters]
+stack_name = "nutrishare-backend-prod"
+parameter_overrides = "Environment=\"prod\""
+
+[prod.build.parameters]
+cached = true
+parallel = true
+
+[prod.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+resolve_s3 = true
+region = "us-east-1"
