@@ -74,7 +74,9 @@ struct AddPlanView: View {
                 .foregroundColor(Theme.primaryText)
             
             TextField("Enter plan name (optional)", text: $planName)
-                .textFieldStyle(RoundedBorderTextFieldStyle())
+                .padding(Theme.spacing)
+                .background(Theme.tertiaryBackground)
+                .cornerRadius(Theme.smallCornerRadius)
         }
     }
     
@@ -184,6 +186,15 @@ struct AddPlanView: View {
     }
     
     private func extractPDFText(from url: URL) {
+        guard url.startAccessingSecurityScopedResource() else {
+            errorMessage = "Could not access PDF file"
+            return
+        }
+        
+        defer {
+            url.stopAccessingSecurityScopedResource()
+        }
+        
         guard let document = PDFDocument(url: url) else {
             errorMessage = "Could not read PDF file"
             return
